@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLUE STAR ERP</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="configScreen" class="center">
+  <div class="login-card">
+    <div class="logo">★ BLUE STAR ERP</div>
+    <h2>Configuração inicial</h2>
+    <p>Introduza o URL do projecto Supabase e a chave publicável (publishable/anon). Estes dados ligam a aplicação à base de dados.</p>
+    <form id="configForm">
+      <label>URL do Supabase<input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" required></label>
+      <label>Chave publicável<input id="sbKey" type="text" placeholder="sb_publishable_..." required></label>
+      <button class="primary">Guardar configuração</button>
+    </form>
+    <small>A configuração fica guardada neste navegador. Nunca introduza aqui uma chave secret ou service_role.</small>
+  </div>
+</div>
+<div id="authScreen" class="center hidden">
+  <div class="login-card">
+    <div class="logo">★ BLUE STAR ERP</div><h2>Entrar no sistema</h2>
+    <p>BLUE STAR ALLIANCE, SU, LDA</p>
+    <form id="loginForm">
+      <label>Email<input id="loginEmail" type="email" required autocomplete="username"></label>
+      <label>Palavra-passe<input id="loginPassword" type="password" required autocomplete="current-password"></label>
+      <button class="primary">Entrar</button>
+    </form>
+    <p id="authMsg" class="msg"></p><button id="changeConfig" class="link">Alterar configuração</button>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <aside class="sidebar"><div class="brand">★ <span>BLUE STAR</span><br>ALLIANCE, SU, LDA</div>
+    <nav>
+      <button class="active" data-page="dashboard">⌂ Dashboard</button>
+      <button data-page="clients">♙ Clientes</button><button data-page="sales">▣ Vendas</button>
+      <button data-page="expenses">↘ Despesas</button><button data-page="cash">▤ Tesouraria</button>
+    </nav>
+    <button id="logout" class="logout">Sair da conta</button>
+  </aside>
+  <main><header><div><h1>BLUE STAR ERP</h1><p>Sistema Integrado de Gestão Empresarial</p></div><div id="userLabel"></div></header>
+  <div class="content">
+    <section id="dashboard" class="page active">
+      <div class="hero"><h2>Gestão da reprografia e gráfica</h2><p>BLUE STAR ALLIANCE, SU, LDA · Moçambique · Valores em Meticais (MT)</p></div>
+      <div class="cards">
+        <div class="card blue"><label>Vendas registadas</label><strong id="totalSales">0,00 MT</strong></div>
+        <div class="card green"><label>Clientes</label><strong id="totalClients">0</strong></div>
+        <div class="card orange"><label>Despesas registadas</label><strong id="totalExpenses">0,00 MT</strong></div>
+        <div class="card purple"><label>Saldo líquido registado*</label><strong id="netTotal">0,00 MT</strong></div>
+      </div>
+      <div class="panel"><h3>Actividade recente</h3><div id="recent">A carregar...</div><p class="muted">* Saldo líquido = vendas registadas menos despesas registadas. Não representa saldo bancário ou caixa conciliado.</p></div>
+    </section>
+    <section id="clients" class="page"><div class="panel"><h2>Clientes</h2>
+      <form id="clientForm" class="formgrid">
+        <label>Nome / Empresa<input id="clientName" required maxlength="150"></label>
+        <label>Telefone<input id="clientPhone" maxlength="40"></label>
+        <label>NUIT<input id="clientNuit" maxlength="30"></label>
+        <label>Email<input id="clientEmail" type="email" maxlength="150"></label>
+        <label>Endereço<input id="clientAddress" maxlength="250"></label>
+        <button class="primary">Guardar cliente</button>
+      </form><p id="clientMsg" class="msg"></p>
+      <h3>Lista de clientes</h3><div class="tablewrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>NUIT</th><th>Email</th></tr></thead><tbody id="clientsRows"></tbody></table></div>
+    </div></section>
+    <section id="sales" class="page"><div class="panel"><h2>Vendas e serviços</h2>
+      <form id="saleForm" class="formgrid">
+        <label>Serviço / Descrição<input id="saleDescription" required maxlength="200" placeholder="Fotocópias, impressão, design..."></label>
+        <label>Cliente (opcional)<select id="saleCustomer"><option value="">Cliente não seleccionado</option></select></label>
+        <label>Quantidade<input id="saleQty" type="number" min="1" step="1" value="1" required></label>
+        <label>Valor total (MT)<input id="saleAmount" type="number" min="0.01" step="0.01" required></label>
+        <label>Pagamento<select id="salePayment"><option>Numerário</option><option>Transferência</option><option>POS</option><option>MPesa</option><option>e-Mola</option><option>Por pagar</option></select></label>
+        <button class="primary">Guardar venda</button>
+      </form><p id="saleMsg" class="msg"></p>
+      <h3>Vendas registadas</h3><div class="tablewrap"><table><thead><tr><th>Data</th><th>Serviço</th><th>Cliente</th><th>Pagamento</th><th>Valor</th></tr></thead><tbody id="salesRows"></tbody></table></div>
+    </div></section>
+    <section id="expenses" class="page"><div class="panel"><h2>Despesas</h2>
+      <form id="expenseForm" class="formgrid">
+        <label>Descrição<input id="expenseDescription" required maxlength="200"></label>
+        <label>Categoria<select id="expenseCategory"><option>Material</option><option>Transporte</option><option>Energia e água</option><option>Renda</option><option>Manutenção</option><option>Salários</option><option>Outros</option></select></label>
+        <label>Valor (MT)<input id="expenseAmount" type="number" min="0.01" step="0.01" required></label>
+        <label>Forma de pagamento<select id="expensePayment"><option>Numerário</option><option>Transferência</option><option>POS</option><option>MPesa</option><option>e-Mola</option></select></label>
+        <button class="primary">Guardar despesa</button>
+      </form><p id="expenseMsg" class="msg"></p>
+      <h3>Despesas registadas</h3><div class="tablewrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody id="expensesRows"></tbody></table></div>
+    </div></section>
+    <section id="cash" class="page"><div class="panel"><h2>Tesouraria</h2><p>Resumo de movimentos lançados no sistema.</p><div class="cards"><div class="card green"><label>Total de vendas</label><strong id="cashSales">0,00 MT</strong></div><div class="card orange"><label>Total de despesas</label><strong id="cashExpenses">0,00 MT</strong></div><div class="card blue"><label>Diferença</label><strong id="cashNet">0,00 MT</strong></div></div><p class="muted">Este resumo não substitui o livro de caixa, a reconciliação bancária nem a contabilidade oficial.</p></div></section>
+  </div></main>
+</div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
