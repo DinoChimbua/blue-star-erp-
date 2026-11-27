@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BLUE STAR ERP</title>
-<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#152b4b;font-family:Arial,sans-serif}.hidden{display:none!important}.center{min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(135deg,#052653,#0875df)}.login-card{width:min(440px,100%);background:#fff;padding:28px;border-radius:16px;box-shadow:0 16px 50px #001b3d55}.logo{font-size:24px;font-weight:900;color:#0869c9}.login-card h2{margin-bottom:8px}.login-card p,.login-card small{color:#64748b;line-height:1.5}.login-card label,.formgrid label{display:block;font-size:13px;color:#53657d;margin:12px 0}.login-card input,.formgrid input,.formgrid select{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d3ddea;border-radius:8px;background:#fff;font-size:15px}.primary{border:0;border-radius:8px;padding:12px 18px;background:#0875df;color:#fff;font-weight:700;cursor:pointer}.login-card .primary{width:100%;margin-top:12px}.link{border:0;background:none;color:#0875df;cursor:pointer}.sidebar{position:fixed;inset:0 auto 0 0;width:230px;background:#052653;color:white;padding:18px 13px;display:flex;flex-direction:column}.brand{text-align:center;font-weight:800;font-size:19px;padding:14px 4px 30px}.brand span{color:#38a2ff}nav{display:grid;gap:5px}nav button,.logout{border:0;text-align:left;padding:13px;border-radius:8px;background:transparent;color:#eaf3ff;cursor:pointer;font-size:15px}nav button.active,nav button:hover,.logout:hover{background:#0875df}.logout{margin-top:auto}main{margin-left:230px}header{background:#fff;padding:18px 26px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #12345a12}header h1{margin:0;color:#075dbb;font-size:24px}header p{margin:5px 0 0;color:#718096;font-size:13px}#userLabel{font-size:13px;color:#50627b}.content{padding:24px;max-width:1400px;margin:auto}.hero{background:linear-gradient(110deg,#052653,#0875df);padding:25px;border-radius:13px;color:#fff;margin-bottom:18px}.hero h2{margin:0 0 8px}.hero p{margin:0;color:#dbeafe}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:15px 0}.card,.panel{background:#fff;border-radius:12px;padding:18px;box-shadow:0 3px 15px #17385d0d}.card{border-top:4px solid #0875df}.card.green{border-color:#12a965}.card.orange{border-color:#ff9417}.card.purple{border-color:#7650df}.card label{display:block;color:#687991;font-size:13px}.card strong{display:block;font-size:22px;margin-top:9px}.panel h2,.panel h3{margin-top:0}.page{display:none}.page.active{display:block}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;max-width:850px}.formgrid .primary{align-self:end;justify-self:start}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e8edf4}th{color:#64748b}.statuspill{display:inline-block;padding:5px 8px;border-radius:20px;background:#e7f1ff;color:#075dbb;font-size:12px;white-space:nowrap}.msg{font-size:13px;color:#0875df;min-height:16px}.muted{color:#78869a;font-size:12px;line-height:1.5}#toast{position:fixed;bottom:18px;right:18px;background:#102b4e;color:white;padding:12px 16px;border-radius:8px;display:none;max-width:90vw}
+@media(max-width:850px){.sidebar{position:static;width:auto;padding:10px}.brand{padding:7px}.sidebar nav{display:flex;overflow:auto}.sidebar nav button{white-space:nowrap}.logout{margin-top:8px}main{margin:0}header{padding:14px 17px}.content{padding:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}.card strong{font-size:18px}.cards{gap:8px}.login-card{padding:22px}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -36,7 +40,7 @@
   <aside class="sidebar"><div class="brand">★ <span>BLUE STAR</span><br>ALLIANCE, SU, LDA</div>
     <nav>
       <button class="active" data-page="dashboard">⌂ Dashboard</button>
-      <button data-page="clients">♙ Clientes</button><button data-page="sales">▣ Vendas</button>
+      <button data-page="clients">♙ Clientes</button><button data-page="orders">▣ Encomendas</button><button data-page="sales">▣ Vendas</button>
       <button data-page="expenses">↘ Despesas</button><button data-page="cash">▤ Tesouraria</button>
     </nav>
     <button id="logout" class="logout">Sair da conta</button>
@@ -64,6 +68,22 @@
       </form><p id="clientMsg" class="msg"></p>
       <h3>Lista de clientes</h3><div class="tablewrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>NUIT</th><th>Email</th></tr></thead><tbody id="clientsRows"></tbody></table></div>
     </div></section>
+
+    <section id="orders" class="page"><div class="panel"><h2>Encomendas e produção</h2>
+      <p class="muted">Registe o trabalho, prazo, preço, adiantamento e acompanhe cada etapa até à entrega.</p>
+      <form id="orderForm" class="formgrid">
+        <label>Cliente<select id="orderCustomer" required><option value="">Seleccione o cliente</option></select></label>
+        <label>Descrição do trabalho<input id="orderDescription" required maxlength="250" placeholder="Ex.: 500 cartões de visita"></label>
+        <label>Quantidade<input id="orderQty" type="number" min="1" step="1" value="1" required></label>
+        <label>Prazo de entrega<input id="orderDue" type="date" required></label>
+        <label>Preço total (MT)<input id="orderTotal" type="number" min="0.01" step="0.01" required></label>
+        <label>Adiantamento (MT)<input id="orderAdvance" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Estado inicial<select id="orderStatus"><option>Recebida</option><option>Orçamento</option><option>Aguardando aprovação</option><option>Aprovada</option><option>Em preparação</option><option>Em produção</option><option>Controlo de qualidade</option><option>Pronta para entrega</option><option>Entregue</option><option>Cancelada</option></select></label>
+        <label>Observações<input id="orderNotes" maxlength="500" placeholder="Instruções ou detalhes adicionais"></label>
+        <button class="primary">Registar encomenda</button>
+      </form><p id="orderMsg" class="msg"></p>
+      <h3>Encomendas registadas</h3><div class="tablewrap"><table><thead><tr><th>Data</th><th>N.º</th><th>Cliente</th><th>Trabalho</th><th>Prazo</th><th>Total</th><th>Adiantamento</th><th>Saldo</th><th>Estado</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
+    </div></section>
     <section id="sales" class="page"><div class="panel"><h2>Vendas e serviços</h2>
       <form id="saleForm" class="formgrid">
         <label>Serviço / Descrição<input id="saleDescription" required maxlength="200" placeholder="Fotocópias, impressão, design..."></label>
@@ -89,5 +109,64 @@
   </div></main>
 </div>
 <div id="toast" role="status"></div>
-<script src="app.js"></script>
+<script>
+let sb=null, currentUser=null, clientsCache=[];
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
+function message(id,t){$(id).textContent=t}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
+function showConfig(){ $('configScreen').classList.remove('hidden');$('authScreen').classList.add('hidden');$('app').classList.add('hidden');}
+function showAuth(){ $('configScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');$('app').classList.add('hidden');}
+function showApp(){ $('configScreen').classList.add('hidden');$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');}
+async function connect(){
+ const url=localStorage.getItem('bserp_url'),key=localStorage.getItem('bserp_key');
+ if(!url||!key){showConfig();return}
+ sb=window.supabase.createClient(url,key);
+ const {data:{session},error}=await sb.auth.getSession();
+ if(error){showAuth();message('authMsg',error.message);return}
+ if(session){currentUser=session.user;await enterApp()}else showAuth();
+}
+$('configForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('sbUrl').value.trim(),k=$('sbKey').value.trim();localStorage.setItem('bserp_url',u);localStorage.setItem('bserp_key',k);await connect()});
+$('changeConfig').onclick=showConfig;
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();message('authMsg','A verificar...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){message('authMsg',error.message);return}currentUser=data.user;await enterApp()});
+$('logout').onclick=async()=>{await sb.auth.signOut();currentUser=null;showAuth()};
+async function enterApp(){$('userLabel').textContent=currentUser.email;showApp();await refreshAll()}
+async function load(table,order='created_at'){const {data,error}=await sb.from(table).select('*').order(order,{ascending:false}).limit(500);if(error)throw error;return data||[]}
+async function refreshAll(){
+ try{
+  const [cs,ss,es,os]=await Promise.all([load('clients'),load('sales'),load('expenses'),load('orders')]);clientsCache=cs;
+  $('totalClients').textContent=cs.length;
+  const st=ss.reduce((a,x)=>a+Number(x.amount),0),et=es.reduce((a,x)=>a+Number(x.amount),0),net=st-et;
+  $('totalSales').textContent=money(st);$('totalExpenses').textContent=money(et);$('netTotal').textContent=money(net);
+  $('cashSales').textContent=money(st);$('cashExpenses').textContent=money(et);$('cashNet').textContent=money(net);
+  $('clientsRows').innerHTML=cs.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.phone||'—')}</td><td>${escapeHtml(x.nuit||'—')}</td><td>${escapeHtml(x.email||'—')}</td></tr>`).join('');
+  $('saleCustomer').innerHTML='<option value="">Cliente não seleccionado</option>'+cs.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('');\n  $('orderCustomer').innerHTML='<option value="">Seleccione o cliente</option>'+cs.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('');\n  $('ordersRows').innerHTML=os.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString('pt-MZ')}</td><td>${escapeHtml(x.order_number||'—')}</td><td>${escapeHtml(x.customer_name||'—')}</td><td>${escapeHtml(x.description)}</td><td>${x.due_date?new Date(x.due_date+'T00:00:00').toLocaleDateString('pt-MZ'):'—'}</td><td>${money(x.total_amount)}</td><td>${money(x.advance_amount)}</td><td><b>${money(Number(x.total_amount)-Number(x.advance_amount))}</b></td><td><span class="statuspill">${escapeHtml(x.status)}</span></td></tr>`).join('');
+  $('salesRows').innerHTML=ss.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString('pt-MZ')}</td><td>${escapeHtml(x.description)}</td><td>${escapeHtml(x.customer_name||'—')}</td><td>${escapeHtml(x.payment_method)}</td><td>${money(x.amount)}</td></tr>`).join('');
+  $('expensesRows').innerHTML=es.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString('pt-MZ')}</td><td>${escapeHtml(x.description)}</td><td>${escapeHtml(x.category)}</td><td>${money(x.amount)}</td></tr>`).join('');
+  const recent=[...ss.map(x=>({d:x.created_at,t:'Venda: '+x.description,v:money(x.amount)})),...es.map(x=>({d:x.created_at,t:'Despesa: '+x.description,v:money(x.amount)})),...os.map(x=>({d:x.created_at,t:'Encomenda: '+x.description,v:money(x.total_amount)}))].sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,8);
+  $('recent').innerHTML=recent.length?recent.map(x=>`<p>${escapeHtml(x.t)} — <b>${x.v}</b> <span class="muted">${new Date(x.d).toLocaleString('pt-MZ')}</span></p>`).join(''):'Ainda não existem movimentos.';
+ }catch(err){toast('Erro ao carregar dados: '+err.message)}
+}
+$('clientForm').addEventListener('submit',async e=>{e.preventDefault();const row={name:$('clientName').value.trim(),phone:$('clientPhone').value.trim()||null,nuit:$('clientNuit').value.trim()||null,email:$('clientEmail').value.trim()||null,address:$('clientAddress').value.trim()||null};const {error}=await sb.from('clients').insert(row);if(error){message('clientMsg',error.message);return}e.target.reset();message('clientMsg','Cliente guardado com sucesso.');await refreshAll()});
+$('saleForm').addEventListener('submit',async e=>{e.preventDefault();const customerId=$('saleCustomer').value;const customer=clientsCache.find(x=>x.id===customerId);const row={description:$('saleDescription').value.trim(),customer_id:customerId||null,customer_name:customer?.name||null,quantity:Number($('saleQty').value),amount:Number($('saleAmount').value),payment_method:$('salePayment').value};const {error}=await sb.from('sales').insert(row);if(error){message('saleMsg',error.message);return}e.target.reset();$('saleQty').value=1;message('saleMsg','Venda guardada com sucesso.');await refreshAll()});
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const row={description:$('expenseDescription').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),payment_method:$('expensePayment').value};const {error}=await sb.from('expenses').insert(row);if(error){message('expenseMsg',error.message);return}e.target.reset();message('expenseMsg','Despesa guardada com sucesso.');await refreshAll()});
+
+$('orderForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const total=Number($('orderTotal').value), advance=Number($('orderAdvance').value);
+ if(advance>total){message('orderMsg','O adiantamento não pode ser superior ao preço total.');return}
+ const customerId=$('orderCustomer').value;
+ const customer=clientsCache.find(x=>x.id===customerId);
+ if(!customer){message('orderMsg','Seleccione um cliente válido.');return}
+ const row={customer_id:customerId,customer_name:customer.name,description:$('orderDescription').value.trim(),quantity:Number($('orderQty').value),due_date:$('orderDue').value,total_amount:total,advance_amount:advance,status:$('orderStatus').value,notes:$('orderNotes').value.trim()||null};
+ const {error}=await sb.from('orders').insert(row);
+ if(error){message('orderMsg','Não foi possível guardar: '+error.message+' Confirme se executou o ficheiro supabase/orders.sql.');return}
+ e.target.reset();$('orderQty').value=1;$('orderAdvance').value=0;
+ message('orderMsg','Encomenda registada com sucesso.');await refreshAll();
+});
+\nconnect();
+</script>
 </body></html>
