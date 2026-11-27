@@ -1,0 +1,19 @@
+BLUE STAR ERP — Módulo de Encomendas
+
+ANTES DE PUBLICAR:
+1) No Supabase, abra SQL Editor > New query.
+2) Abra supabase/orders.sql, copie todo o conteúdo e execute com Run.
+3) Confirme no Table Editor que existe a tabela orders.
+4) Publique o index.html desta pasta na publicação actual do Netlify, mantendo index.html na raiz.
+5) Actualize o site e entre novamente.
+
+O módulo permite registar cliente, descrição, quantidade, prazo, preço total,
+adiantamento, estado e observações. O saldo é total menos adiantamento.
+
+Estados: Recebida, Orçamento, Aguardando aprovação, Aprovada, Em preparação,
+Em produção, Controlo de qualidade, Pronta para entrega, Entregue e Cancelada.
+
+Segurança: segue o modelo simples actual do MVP; qualquer utilizador autenticado
+pode consultar e gerir encomendas. Ainda não há permissões por função/funcionário.
+Não usar com dados sensíveis até essa camada ser criada e testada.
+O cálculo ISPC permanece desactivado até validação do documento fiscal.
